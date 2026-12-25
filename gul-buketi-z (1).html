@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>bu buket sənin üçün</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 42%, #2f0b17 0%, #14040a 56%, #060103 100%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    #canvas-container {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .dedication {
+      position: fixed;
+      top: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: rgba(255, 232, 240, 0.9);
+      font-size: 14px;
+      font-weight: 400;
+      letter-spacing: 0.4px;
+      pointer-events: none;
+      white-space: nowrap;
+      text-align: center;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65);
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+  <p class="dedication">bu buket sənin üçün🫰🏽</p>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 60);
+    camera.position.set(0.25, 3.65, 7.6);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    renderer.setClearColor(0x000000, 0);
+    container.appendChild(renderer.domElement);
+
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    pmrem.dispose();
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+    controls.autoRotate = false;
+    controls.enablePan = false;
+    controls.rotateSpeed = 0.85;
+    controls.zoomSpeed = 0.9;
+    controls.minDistance = 3.0;
+    controls.maxDistance = 12.5;
+    controls.maxPolarAngle = Math.PI * 0.82;
+    controls.minPolarAngle = Math.PI * 0.06;
+    controls.target.set(0, 1.5, 0.05);
+    controls.update();
+
+    scene.add(new THREE.HemisphereLight(0xffe8ef, 0x260912, 1.0));
+    const key = new THREE.DirectionalLight(0xfff5ee, 2.2);
+    key.position.set(4.8, 9.0, 5.8);
+    scene.add(key);
+    const rim = new THREE.DirectionalLight(0xffb0c8, 1.6);
+    rim.position.set(-5.8, 5.0, -5.8);
+    scene.add(rim);
+    const fill = new THREE.PointLight(0xffd6e2, 0.9, 18);
+    fill.position.set(0.4, 4.0, 4.5);
+    scene.add(fill);
+
+    // Materiallar
+    const darkRedSatin = new THREE.MeshStandardMaterial({ color: 0x760818, emissive: 0x1c0105, roughness: 0.34, metalness: 0.14, side: THREE.DoubleSide });
+    const whiteSatin = new THREE.MeshStandardMaterial({ color: 0xfffaf8, emissive: 0x1d1717, roughness: 0.32, metalness: 0.06, side: THREE.DoubleSide });
+    const blackPaper = new THREE.MeshStandardMaterial({ color: 0x14141a, roughness: 0.62, metalness: 0.1, side: THREE.DoubleSide });
+    const pinkPaper = new THREE.MeshStandardMaterial({ color: 0xf4a8c0, roughness: 0.65, metalness: 0.04, side: THREE.DoubleSide });
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xdcb876, roughness: 0.28, metalness: 0.88 });
+    const ribbonMat = new THREE.MeshStandardMaterial({ color: 0xb00b22, emissive: 0x1a0004, roughness: 0.24, metalness: 0.2, side: THREE.DoubleSide });
+    const pearlMat = new THREE.MeshPhysicalMaterial({ color: 0xfffdf8, roughness: 0.1, metalness: 0.14, clearcoat: 1.0, clearcoatRoughness: 0.06 });
+    const stemMat = new THREE.MeshStandardMaterial({ color: 0x1e4422, roughness: 0.78, metalness: 0.02 });
+    const leafMat = new THREE.MeshStandardMaterial({ color: 0x1b3c1f, roughness: 0.56, metalness: 0.04, side: THREE.DoubleSide });
+
+    const clamp = THREE.MathUtils.clamp;
+    const bouquet = new THREE.Group();
+    scene.add(bouquet);
+
+    // Bükülmüş atlas ləçək
+    function createCurledPetal() {
+      const geo = new THREE.PlaneGeometry(0.36, 0.32, 7, 6);
+      const pos = geo.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const rawX = pos.getX(i);
+        const rawY = pos.getY(i);
+        const u = clamp(rawX / 0.18, -1, 1);
+        const v = clamp((rawY + 0.16) / 0.32, 0, 1);
+        const widthProfile = Math.sin(Math.pow(v, 0.72) * Math.PI * 0.88) * 0.96 + 0.14;
+        const x = rawX * widthProfile;
+        const topArch = Math.cos(u * Math.PI * 0.5) * 0.03 * v;
+        const y = v * 0.31 + topArch - 0.08;
+        const cupZ = -(u * u) * (0.09 + 0.05 * (1 - v));
+        const lipCurl = Math.pow(Math.max(0, v - 0.56) / 0.44, 2.0) * (0.075 + 0.028 * (1 - u * u));
+        const fold = -Math.exp(-u * u * 10) * 0.014 * (1 - v * 0.6);
+        pos.setXYZ(i, x, y, cupZ + lipCurl + fold);
+      }
+      geo.computeVertexNormals();
+      geo.computeBoundingSphere();
+      return geo;
+    }
+
+    function createWrapPanel(topW, bottomW, h, pleats = 3) {
+      const geo = new THREE.PlaneGeometry(1, h, 10, 6);
+      const pos = geo.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const ux = clamp(pos.getX(i) * 2, -1, 1);
+        const v = clamp((pos.getY(i) + h * 0.5) / h, 0, 1);
+        const halfW = THREE.MathUtils.lerp(bottomW * 0.5, topW * 0.5, v);
+        const wave = Math.sin(ux * Math.PI * pleats) * 0.038 * v;
+        const archY = Math.cos(ux * Math.PI * 0.5) * 0.14 * Math.pow(v, 1.5);
+        pos.setXYZ(i, ux * halfW, v * h + archY, -ux * ux * 0.12 * v + wave);
+      }
+      geo.computeVertexNormals();
+      geo.computeBoundingSphere();
+      return geo;
+    }
+
+    function createRibbonTail(length, width) {
+      const s = new THREE.Shape();
+      const hw = width * 0.5;
+      s.moveTo(-hw, 0); s.lineTo(hw, 0); s.lineTo(hw, -length);
+      s.lineTo(0, -length + hw * 0.92); s.lineTo(-hw, -length); s.closePath();
+      const geo = new THREE.ShapeGeometry(s, 8);
+      const pos = geo.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i);
+        const y = pos.getY(i);
+        const t = clamp(Math.abs(y) / length, 0, 1);
+        pos.setXYZ(i, x * (1 + t * 0.18), y, Math.sin(t * Math.PI * 1.15) * 0.11 + Math.pow(t, 1.8) * 0.12);
+      }
+      geo.computeVertexNormals();
+      geo.computeBoundingSphere();
+      return geo;
+    }
+
+    function createPleatedCone(topR, botR, h, rSeg, hSeg, amp, freq, frontDipAmount = 0) {
+      const geo = new THREE.CylinderGeometry(topR, botR, h, rSeg, hSeg, true);
+      const pos = geo.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+        const v = clamp((y + h * 0.5) / h, 0, 1);
+        const angle = Math.atan2(z, x);
+        const r = Math.hypot(x, z) + Math.sin(angle * freq) * amp * Math.pow(v, 1.3);
+        const yWave = Math.sin(angle * 6) * 0.08 * Math.pow(v, 2.0);
+        const frontDip = frontDipAmount * Math.pow(Math.max(0, Math.sin(angle)), 1.5) * Math.pow(v, 1.45);
+        pos.setXYZ(i, Math.cos(angle) * r, y + yWave - frontDip, Math.sin(angle) * r);
+      }
+      geo.computeVertexNormals();
+      geo.computeBoundingSphere();
+      return geo;
+    }
+
+    const ROSE_LAYERS = [
+      { count: 4, radius: 0.068, tilt: 0.28, size: 0.58, y: 0.035 },
+      { count: 5, radius: 0.125, tilt: 0.52, size: 0.78, y: 0.015 },
+      { count: 7, radius: 0.185, tilt: 0.76, size: 0.96, y: -0.008 },
+      { count: 8, radius: 0.242, tilt: 1.02, size: 1.1, y: -0.032 },
+    ];
+    const PETALS_PER_ROSE = 24;
+    const petalGeo = createCurledPetal();
+    const coreGeo = new THREE.SphereGeometry(0.095, 10, 8);
+    const dummy = new THREE.Object3D();
+    const roseMat = new THREE.Matrix4();
+    const finalMat = new THREE.Matrix4();
+    const up = new THREE.Vector3(0, 1, 0);
+    const q = new THREE.Quaternion();
+    const pVec = new THREE.Vector3();
+    const sVec = new THREE.Vector3();
+
+    function buildRoses(list, mat) {
+      const cores = new THREE.InstancedMesh(coreGeo, mat, list.length);
+      const petals = new THREE.InstancedMesh(petalGeo, mat, list.length * PETALS_PER_ROSE);
+      let pi = 0;
+      list.forEach((r, ri) => {
+        pVec.set(r.x, r.y, r.z);
+        q.setFromUnitVectors(up, r.n);
+        sVec.setScalar(r.s);
+        roseMat.compose(pVec, q, sVec);
+
+        dummy.position.set(0, 0.05, 0);
+        dummy.rotation.set(0, 0, 0);
+        dummy.scale.set(0.95, 1.25, 0.95);
+        dummy.updateMatrix();
+        finalMat.multiplyMatrices(roseMat, dummy.matrix);
+        cores.setMatrixAt(ri, finalMat);
+
+        ROSE_LAYERS.forEach((layer, li) => {
+          for (let i = 0; i < layer.count; i++) {
+            const a = (i / layer.count) * Math.PI * 2 + li * 0.62 + r.seed;
+            dummy.position.set(Math.cos(a) * layer.radius, layer.y, Math.sin(a) * layer.radius);
+            dummy.rotation.order = 'YXZ';
+            dummy.rotation.set(layer.tilt, -a + Math.PI * 0.5, (li % 2 === 0 ? 1 : -1) * 0.06);
+            dummy.scale.set(layer.size, layer.size * 0.98, layer.size * 0.85);
+            dummy.updateMatrix();
+            finalMat.multiplyMatrices(roseMat, dummy.matrix);
+            petals.setMatrixAt(pi++, finalMat);
+          }
+        });
+      });
+      cores.instanceMatrix.needsUpdate = true;
+      petals.instanceMatrix.needsUpdate = true;
+      cores.computeBoundingSphere();
+      petals.computeBoundingSphere();
+      bouquet.add(cores, petals);
+    }
+
+    let seed = 1337;
+    const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    const domeR = 1.66, domeY = 2.04;
+    const redRoses = [];
+    for (let i = 0; i < 60; i++) {
+      const phi = Math.acos(clamp(1 - (i / 59) * 0.72, -1, 1));
+      const theta = Math.PI * (3 - Math.sqrt(5)) * i;
+      const x = Math.sin(phi) * Math.cos(theta) * domeR;
+      const y = Math.cos(phi) * domeR * 0.88 + domeY;
+      const z = Math.sin(phi) * Math.sin(theta) * domeR;
+      if (z > 1.0 && Math.abs(x) < 0.62 && y > 1.75 && y < 2.85) continue;
+      redRoses.push({ x, y, z, n: new THREE.Vector3(x, y - (domeY - 0.55), z).normalize(), s: 0.9 + rand() * 0.16, seed: rand() * 6.28 });
+    }
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2 + 0.12;
+      const x = Math.cos(a) * 1.56, z = Math.sin(a) * 1.56;
+      if (z > 1.1 && Math.abs(x) < 0.68) continue;
+      redRoses.push({ x, y: 2.08, z, n: new THREE.Vector3(x, 0.35, z).normalize(), s: 0.86 + rand() * 0.1, seed: rand() * 6.28 });
+    }
+    buildRoses(redRoses, darkRedSatin);
+
+    // Ağ güllərdən "Z" hərfi
+    const zPts = [
+      [-0.86,-0.66],[-0.58,-0.66],[-0.3,-0.66],[-0.02,-0.66],[0.26,-0.66],[0.54,-0.66],[0.82,-0.66],
+      [0.56,-0.4],[0.3,-0.14],[0.04,0.12],[-0.22,0.38],[-0.48,0.64],
+      [-0.86,0.68],[-0.58,0.68],[-0.3,0.68],[-0.02,0.68],[0.26,0.68],[0.54,0.68],[0.82,0.68]
+    ];
+    buildRoses(zPts.map(([px, pz], i) => {
+      const py = Math.sqrt(Math.max(0.18, domeR * domeR - (px * px + pz * pz) * 0.78)) * 0.9 + domeY + 0.19;
+      return { x: px, y: py, z: pz - 0.08, n: new THREE.Vector3(px * 0.58, py - (domeY - 0.75), pz * 0.58 + 0.25).normalize(), s: 0.79, seed: i * 0.85 };
+    }), whiteSatin);
+
+    // Hello Kitty
+    const kitty = new THREE.Group();
+    const kWhite = new THREE.MeshStandardMaterial({ color: 0xfdfaf7, emissive: 0x141010, roughness: 0.36 });
+    const kPink = new THREE.MeshStandardMaterial({ color: 0xf6b7cb, roughness: 0.58 });
+    const kBlack = new THREE.MeshStandardMaterial({ color: 0x121014, roughness: 0.2, metalness: 0.12 });
+    const kGlint = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    const kNose = new THREE.MeshStandardMaterial({ color: 0xffc928, roughness: 0.28 });
+    const kBow = new THREE.MeshStandardMaterial({ color: 0xd90429, emissive: 0x1c0005, roughness: 0.24, metalness: 0.12 });
+    const kBlush = new THREE.MeshStandardMaterial({ color: 0xff9eb5, roughness: 0.85, transparent: true, opacity: 0.52 });
+
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.47, 24, 18), kWhite);
+    head.scale.set(1.26, 0.95, 0.92);
+    kitty.add(head);
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 12), kWhite);
+    body.scale.set(1.18, 0.78, 0.88);
+    body.position.set(0, -0.45, -0.04);
+    kitty.add(body);
+    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.045, 8, 20), kBow);
+    collar.rotation.x = Math.PI * 0.52;
+    collar.position.set(0, -0.35, 0);
+    kitty.add(collar);
+
+    const earGeo = new THREE.ConeGeometry(0.185, 0.3, 14);
+    const lEar = new THREE.Mesh(earGeo, kWhite);
+    lEar.position.set(-0.34, 0.36, -0.02); lEar.rotation.z = 0.44; lEar.scale.set(1, 1, 0.76);
+    const lIn = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.17, 12), kPink);
+    lIn.position.set(-0.33, 0.35, 0.06); lIn.rotation.z = 0.44; lIn.scale.set(1, 1, 0.45);
+    const rEar = new THREE.Mesh(earGeo, kWhite);
+    rEar.position.set(0.34, 0.36, -0.02); rEar.rotation.z = -0.44; rEar.scale.set(1, 1, 0.76);
+    kitty.add(lEar, lIn, rEar);
+
+    const kBowG = new THREE.Group();
+    kBowG.position.set(0.29, 0.33, 0.25); kBowG.rotation.set(-0.1, 0.26, -0.36);
+    const bKnot = new THREE.Mesh(new THREE.SphereGeometry(0.088, 12, 10), kBow);
+    bKnot.scale.set(0.95, 0.92, 0.82); kBowG.add(bKnot);
+    [-1, 1].forEach(s => {
+      const lp = new THREE.Mesh(new THREE.SphereGeometry(0.125, 12, 10), kBow);
+      lp.scale.set(1.22, 0.96, 0.72); lp.position.set(s * 0.14, 0.01, -0.01); lp.rotation.z = -s * 0.12;
+      kBowG.add(lp);
+    });
+    kitty.add(kBowG);
+
+    [-1, 1].forEach(s => {
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.058, 12, 10), kBlack);
+      eye.scale.set(0.82, 1.24, 0.62); eye.position.set(s * 0.255, -0.01, 0.408); eye.rotation.y = s * 0.22;
+      const gl = new THREE.Mesh(new THREE.SphereGeometry(0.016, 8, 6), kGlint);
+      gl.position.set(s * 0.242, 0.025, 0.445);
+      const ch = new THREE.Mesh(new THREE.SphereGeometry(0.068, 10, 8), kBlush);
+      ch.scale.set(1.25, 0.72, 0.28); ch.position.set(s * 0.34, -0.115, 0.36); ch.rotation.y = s * 0.45;
+      kitty.add(eye, gl, ch);
+      [-0.015, -0.088, -0.16].forEach((wy, idx) => {
+        const w = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.011, 0.23, 6), kBlack);
+        w.position.set(s * 0.505, wy, 0.265);
+        w.rotation.z = Math.PI * 0.5 + s * (0.2 - idx * 0.17);
+        w.rotation.y = s * -0.4;
+        kitty.add(w);
+      });
+    });
+    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.062, 12, 10), kNose);
+    nose.scale.set(1.26, 0.86, 0.68); nose.position.set(0, -0.09, 0.435);
+    kitty.add(nose);
+    kitty.position.set(0, 2.5, 1.94); kitty.rotation.x = -0.14; kitty.scale.setScalar(0.92);
+    bouquet.add(kitty);
+
+    // Yarpaqlar
+    const ls = new THREE.Shape();
+    ls.moveTo(0, 0); ls.quadraticCurveTo(0.16, 0.18, 0, 0.44); ls.quadraticCurveTo(-0.16, 0.18, 0, 0);
+    const leaves = new THREE.InstancedMesh(new THREE.ShapeGeometry(ls, 6), leafMat, 14);
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * Math.PI * 2 + 0.22;
+      dummy.position.set(Math.cos(a) * 1.72, 2.24, Math.sin(a) * 1.72);
+      dummy.rotation.order = 'YXZ'; dummy.rotation.set(0.78, -a + Math.PI * 0.5, 0);
+      dummy.scale.setScalar(1.05 + (i % 2) * 0.22); dummy.updateMatrix();
+      leaves.setMatrixAt(i, dummy.matrix);
+    }
+    leaves.instanceMatrix.needsUpdate = true; leaves.computeBoundingSphere(); bouquet.add(leaves);
+
+    // Çəhrayı kağız
+    const pinkCone = new THREE.Mesh(createPleatedCone(2.02, 0.56, 2.55, 40, 6, 0.055, 14, 0.72), pinkPaper);
+    pinkCone.position.y = 1.68; bouquet.add(pinkCone);
+    const pinkAngles = [];
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * Math.PI * 2;
+      if (Math.sin(a) > 0.62) continue;
+      pinkAngles.push(a);
+    }
+    const pinkPanels = new THREE.InstancedMesh(createWrapPanel(1.18, 0.42, 1.55, 3), pinkPaper, pinkAngles.length);
+    pinkAngles.forEach((a, idx) => {
+      const f = Math.max(0, Math.sin(a));
+      dummy.position.set(Math.cos(a) * 1.78, 2.02 - f * 0.2, Math.sin(a) * 1.78);
+      dummy.rotation.order = 'YXZ'; dummy.rotation.set(0.42 + f * 0.14, -a + Math.PI * 0.5, 0);
+      dummy.scale.set(1, 1 - f * 0.18, 1); dummy.updateMatrix();
+      pinkPanels.setMatrixAt(idx, dummy.matrix);
+    });
+    pinkPanels.instanceMatrix.needsUpdate = true; pinkPanels.computeBoundingSphere(); bouquet.add(pinkPanels);
+
+    // Qara kağız
+    const blackCone = new THREE.Mesh(createPleatedCone(2.28, 0.58, 2.75, 44, 6, 0.075, 16, 0.85), blackPaper);
+    blackCone.position.y = 1.55; bouquet.add(blackCone);
+    const blackAngles = [];
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2 + 0.16;
+      if (Math.sin(a) > 0.58) continue;
+      blackAngles.push(a);
+    }
+    const blackPanels = new THREE.InstancedMesh(createWrapPanel(1.52, 0.52, 1.82, 3), blackPaper, blackAngles.length);
+    blackAngles.forEach((a, idx) => {
+      const f = Math.max(0, Math.sin(a));
+      dummy.position.set(Math.cos(a) * 1.92, 1.92 - f * 0.25, Math.sin(a) * 1.92);
+      dummy.rotation.order = 'YXZ'; dummy.rotation.set(0.46 + f * 0.16, -a + Math.PI * 0.5, 0);
+      dummy.scale.set(0.95, 1 - f * 0.2, 1); dummy.updateMatrix();
+      blackPanels.setMatrixAt(idx, dummy.matrix);
+    });
+    blackPanels.instanceMatrix.needsUpdate = true; blackPanels.computeBoundingSphere(); bouquet.add(blackPanels);
+
+    const skirt = new THREE.Mesh(createPleatedCone(0.57, 0.98, 1.28, 36, 4, 0.06, 12, 0), blackPaper);
+    skirt.position.y = -0.26; bouquet.add(skirt);
+
+    // İncilər (InstancedMesh)
+    const pearls = new THREE.InstancedMesh(new THREE.SphereGeometry(0.056, 10, 8), pearlMat, 100);
+    let pi = 0;
+    for (let i = 0; i < 56; i++) {
+      const a = (i / 56) * Math.PI * 2;
+      const r = 2.28 + Math.sin(a * 16) * 0.075;
+      const frontDip = 0.85 * Math.pow(Math.max(0, Math.sin(a)), 1.5);
+      dummy.position.set(Math.cos(a) * r, 2.92 + Math.sin(a * 6) * 0.08 - frontDip, Math.sin(a) * r);
+      dummy.rotation.set(0, 0, 0); dummy.scale.setScalar(1); dummy.updateMatrix(); pearls.setMatrixAt(pi++, dummy.matrix);
+    }
+    for (let i = 0; i < 30; i++) {
+      const a = (i / 30) * Math.PI * 2 + 0.15, h = 0.85 + (i % 4) * 0.42;
+      const v = clamp((h - 0.175) / 2.75, 0, 1);
+      const r = THREE.MathUtils.lerp(0.58, 2.28, v) + Math.sin(a * 16) * 0.075 * Math.pow(v, 1.3) + 0.045;
+      dummy.position.set(Math.cos(a) * r, h, Math.sin(a) * r);
+      dummy.scale.setScalar(0.76 + (i % 2) * 0.14); dummy.updateMatrix(); pearls.setMatrixAt(pi++, dummy.matrix);
+    }
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * Math.PI * 2 + 0.35, phi = Math.acos(0.55 + (i % 3) * 0.12), r = domeR + 0.18;
+      dummy.position.set(Math.sin(phi) * Math.cos(a) * r, Math.cos(phi) * r * 0.86 + domeY, Math.sin(phi) * Math.sin(a) * r);
+      dummy.scale.setScalar(0.72); dummy.updateMatrix(); pearls.setMatrixAt(pi++, dummy.matrix);
+    }
+    pearls.instanceMatrix.needsUpdate = true; pearls.computeBoundingSphere(); bouquet.add(pearls);
+
+    // Qızılı kordon + saplaqlar
+    const cord = new THREE.Mesh(new THREE.TorusGeometry(0.665, 0.014, 8, 32), goldMat);
+    cord.rotation.x = Math.PI * 0.5; cord.position.y = 0.485; bouquet.add(cord);
+
+    const stems = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.044, 0.036, 1.38, 8), stemMat, 11);
+    for (let i = 0; i < 11; i++) {
+      const a = (i / 11) * Math.PI * 2, r = i === 0 ? 0 : 0.16 + (i % 2) * 0.04;
+      dummy.position.set(Math.cos(a) * r, -0.34, Math.sin(a) * r);
+      dummy.rotation.set(Math.sin(a) * (i === 0 ? 0 : 0.085), 0, Math.cos(a) * (i === 0 ? 0 : 0.085));
+      dummy.scale.setScalar(1); dummy.updateMatrix(); stems.setMatrixAt(i, dummy.matrix);
+    }
+    stems.instanceMatrix.needsUpdate = true; stems.computeBoundingSphere(); bouquet.add(stems);
+
+    // Qırmızı lent + bant
+    const wrap = new THREE.Mesh(new THREE.CylinderGeometry(0.665, 0.625, 0.36, 32), ribbonMat);
+    wrap.position.y = 0.31; bouquet.add(wrap);
+    const bowRoot = new THREE.Group();
+    bowRoot.position.set(0, 0.32, 0.665);
+    const knot = new THREE.Mesh(new THREE.SphereGeometry(0.155, 14, 12), ribbonMat);
+    knot.scale.set(1.05, 0.92, 0.78); bowRoot.add(knot);
+    const loopGeo = new THREE.TorusGeometry(0.25, 0.085, 12, 22);
+    const tailGeo = createRibbonTail(1.08, 0.22);
+    [-1, 1].forEach(s => {
+      const lp = new THREE.Mesh(loopGeo, ribbonMat);
+      lp.position.set(s * 0.3, 0.06, 0.03); lp.scale.set(1.32, 0.88, 0.66); lp.rotation.set(0, -s * 0.24, s * 0.26);
+      const sub = new THREE.Mesh(loopGeo, ribbonMat);
+      sub.position.set(s * 0.24, -0.09, -0.01); sub.scale.set(1.05, 0.72, 0.56); sub.rotation.set(0, -s * 0.18, -s * 0.24);
+      const tail = new THREE.Mesh(tailGeo, ribbonMat);
+      tail.position.set(s * 0.1, -0.02, 0.08); tail.rotation.set(0, -s * 0.16, s * 0.28);
+      bowRoot.add(lp, sub, tail);
+    });
+    bouquet.add(bowRoot);
+
+    // Yüngül kölgə
+    const sc = document.createElement('canvas'); sc.width = 128; sc.height = 128;
+    const sctx = sc.getContext('2d');
+    const grad = sctx.createRadialGradient(64, 64, 6, 64, 64, 60);
+    grad.addColorStop(0, 'rgba(0,0,0,0.62)'); grad.addColorStop(0.5, 'rgba(0,0,0,0.22)'); grad.addColorStop(1, 'rgba(0,0,0,0)');
+    sctx.fillStyle = grad; sctx.fillRect(0, 0, 128, 128);
+    const shadowTex = new THREE.CanvasTexture(sc);
+    shadowTex.colorSpace = THREE.SRGBColorSpace;
+    const shadowPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(5.6, 5.6),
+      new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false })
+    );
+    shadowPlane.rotation.x = -Math.PI * 0.5;
+    shadowPlane.position.y = -1.04;
+    scene.add(shadowPlane);
+
+    // Lazım olduqda çək (0% donma)
+    let raf = 0, interacting = false, settle = 0;
+    function renderOnce() {
+      raf = 0;
+      const moved = controls.update();
+      renderer.render(scene, camera);
+      if (interacting || moved || settle > 0) {
+        if (settle > 0) settle--;
+        raf = requestAnimationFrame(renderOnce);
+      }
+    }
+    function requestRender() {
+      if (!raf) raf = requestAnimationFrame(renderOnce);
+    }
+    controls.addEventListener('start', () => { interacting = true; requestRender(); });
+    controls.addEventListener('change', () => { settle = 3; requestRender(); });
+    controls.addEventListener('end', () => { interacting = false; settle = 14; requestRender(); });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      requestRender();
+    });
+
+    requestRender();
+  </script>
+</body>
+</html>
